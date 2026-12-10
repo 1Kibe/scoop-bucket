@@ -59,8 +59,8 @@ jobs:
       - name: Install from this bucket and run it
         shell: pwsh
         run: |
-          scoop bucket add 1kibe (Convert-Path '.\my_bucket')
-          scoop install 1kibe/trackport
+          # o Scoop só aceita bucket por URL do git: aqui o manifesto do commit é instalado direto
+          scoop install (Convert-Path '.\my_bucket\bucket\trackport.json')
           if ($LASTEXITCODE -ne 0) { throw "scoop install saiu com $LASTEXITCODE" }
           $exe = Join-Path $env:USERPROFILE 'scoop\apps\trackport\current\TrackPort.exe'
           $p = Start-Process $exe -ArgumentList '--version' -PassThru -Wait
