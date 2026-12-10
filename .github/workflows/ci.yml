@@ -42,3 +42,27 @@ jobs:
         run: |
           $env:SCOOP_HOME="$(Convert-Path '.\scoop_core')"
           .\my_bucket\bin\test.ps1
+
+  install:
+    name: Install TrackPort
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Bucket
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: 'my_bucket'
+      - name: Install Scoop
+        shell: pwsh
+        run: |
+          iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
+          Join-Path $env:USERPROFILE 'scoop\shims' | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: Install from this bucket and run it
+        shell: pwsh
+        run: |
+          scoop bucket add 1kibe (Convert-Path '.\my_bucket')
+          scoop install 1kibe/trackport
+          if ($LASTEXITCODE -ne 0) { throw "scoop install saiu com $LASTEXITCODE" }
+          $exe = Join-Path $env:USERPROFILE 'scoop\apps\trackport\current\TrackPort.exe'
+          $p = Start-Process $exe -ArgumentList '--version' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "TrackPort.exe --version saiu com $($p.ExitCode)" }
+          Get-Content "$env:LOCALAPPDATA/TrackPort/trackport.log" -Raw
